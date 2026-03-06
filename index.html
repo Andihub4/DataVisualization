@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>data visualization</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Arial, sans-serif;
+}
+body{
+  overflow:hidden;
+  background:black;
+}
+#bg{
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  z-index:-1;
+}
+.container{
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+.card{
+  width:350px;
+  padding:40px;
+  border-radius:20px;
+  background:rgba(255,255,255,0.05);
+  backdrop-filter:blur(20px);
+  color:white;
+  box-shadow:0 0 30px rgba(0,255,255,0.3);
+}
+.card h2{
+  text-align:center;
+  margin-bottom:20px;
+}
+.card input{
+  width:100%;
+  margin:10px 0;
+  padding:12px;
+  border-radius:10px;
+  border:none;
+  outline:none;
+  background:rgba(255,255,255,0.1);
+  color:white;
+}
+.card button{
+  width:100%;
+  margin-top:15px;
+  padding:12px;
+  border:none;
+  border-radius:10px;
+  cursor:pointer;
+  font-weight:bold;
+  background:linear-gradient(90deg,#00f2ff,#ff00c8);
+  color:black;
+}
+
+
+  .tmenu {
+  display: flex;
+  width: 100%;
+  background: rgba(255, 255, 255, 0);
+}
+.tmenu-btn0 {
+  flex: 1 1 min(160px, 25%);
+  padding: clamp(0.6rem, 2vw, 1rem);
+  font-size: clamp(0.85rem, 2vw, 1rem);
+  border: none;
+  background: rgba(255, 255, 255, 0);
+  color: white;
+  cursor: pointer;
+  text-align: center;
+  white-space: nowrap;
+}
+
+  .menu {
+  display: flex;
+  width: 100%;
+  background: rgba(255, 255, 255, 0);
+}
+.menu-btn0 {
+  flex: 1 1 min(160px, 25%);
+  padding: clamp(0.6rem, 2vw, 1rem);
+  font-size: clamp(0.85rem, 2vw, 1rem);
+  border: 2px dashed aqua;
+  background: rgba(255, 255, 255, 0);
+  box-shadow:
+  0 0 1vh rgba(0,255,255,0.4),
+  0 0 2vh rgba(0,255,255,0.4),
+  0 0 7vh rgba(0,255,255,0.4);
+  color: white;
+  cursor: pointer;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.menu-btn {
+  flex: 1 1 min(160px, 25%);
+  padding: clamp(0.6rem, 2vw, 1rem);
+  font-size: clamp(0.85rem, 2vw, 1rem);
+  border: none;
+  background: rgba(255, 255, 255, 0);
+  color: white;
+  cursor: pointer;
+  text-align: center;
+  white-space: nowrap;
+}
+
+@media(max-width:400px){
+  .card{width:300px;}
+}
+</style>
+</head>
+<body>
+
+
+
+<style>
+/* Fullscreen overlay */
+#fullscreenPopup {
+  display: none; /* hidden by default */
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0,0,0,0.95); /* nearly black */
+  z-index: 9999; /* on top of everything */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Popup content box */
+.popupContent {
+  background-color: #111;
+  padding: 30px 40px;
+  border-radius: 12px;
+  text-align: center;
+  color: aqua;
+  font-family: monospace;
+  font-size: 18px;
+  
+}
+
+/* Buttons */
+.popupContent button {
+  padding: 10px 20px;
+  margin: 15px;
+  font-size: 16px;
+  font-weight: bold;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  color: #000;
+  background-color: aqua
+  transition: transform 0.2s;
+}
+
+.popupContent button:hover {
+  transform: scale(1.1);
+}
+</style>
+
+<div id="fullscreenPopup">
+  <div class="popupContent">
+    <p>Please make sure to do Desktop mode because this is portfolio </p>
+    
+    <button id="continueBtn">Yes,</button>
+    <button id="cancelBtn">Of course</button>
+  </div>
+</div>
+
+
+
+<audio id="myAudio">
+  <source src="free.mp3" type="audio/mpeg">
+</audio>
+<script>
+
+function playFrom10() {
+    const audio = document.getElementById("myAudio");
+    audio.currentTime = 2; // skip first 10 seconds
+    audio.volume = 0.6;
+    audio.play();
+  }
+
+
+// Elements
+const popup = document.getElementById('fullscreenPopup');
+
+const continueBtn = document.getElementById('continueBtn');
+const cancelBtn = document.getElementById('cancelBtn');
+
+// Show the popup
+
+// Continue button action
+continueBtn.addEventListener('click', () => {
+  popup.style.display = 'none';
+  playFrom10();
+  // You can call your function here
+});
+
+// Cancel button action
+cancelBtn.addEventListener('click', () => {
+  popup.style.display = 'none';
+ playFrom10();
+});
+</script>
+
+
+
+
+
+
+
+
+<canvas id="bg"></canvas>
+
+  <nav class="tmenu">
+    <button class="tmenu-btn0" >
+<h1>💲</h1>
+    </button> 
+        <button class="tmenu-btn0" >
+      <h1>Products</h1>
+    </button> 
+        <button class="tmenu-btn0" >
+      <h1>Sell</h1>
+    </button> 
+        </button> 
+        <button class="tmenu-btn0" >
+      <h1>Analysis</h1>
+    </button> 
+  </nav>
+  <p></p><br>
+  <p></p><br>
+
+
+  <nav class="menu">
+    <button class="menu-btn0" ><h1>$1000</h1></button> <span>...........</span>
+    <button class="menu-btn0"><h1>7500k</h1></button> <span>...........</span>
+    <button class="menu-btn0"><h1>21.4k</h1></button>
+  </nav>
+  <p></p><br>
+  <p></p><br>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- ✨Line and Bar-->
+  <nav class="menu">
+  <button class="menu-btn">
+    
+  <div id="line_holder" style="width: 90%; max-width: 1200px; height: 10vh; ">
+  <canvas id="line">
+    
+  </canvas>
+  </div>
+  </button>
+
+  <button class="menu-btn">
+  <div id="bar_holder" style="width: 90%; max-width: 1200px; height: 10vh; ">
+  <canvas id="bar">
+  </canvas>
+  </div>
+  </button>
+
+  </nav>
+  
+  
+  
+  
+  <nav class="menu">
+       <button class="menu-btn">
+        <h2> Jan</h2>
+       </button>
+         <button class="menu-btn">
+        <h2> Feb</h2>
+       </button>
+         <button class="menu-btn">
+        <h2> March</h2>
+       </button>
+         <button class="menu-btn">
+        <h2> Apri</h2>
+       </button>
+              <button class="menu-btn">
+        <h2> May</h2>
+       </button>
+         <button class="menu-btn">
+        <h2> Jun</h2>
+       </button>
+         <button class="menu-btn">
+        <h2> Jul</h2>
+       </button>
+         <button class="menu-btn">
+        <h2> Aug</h2>
+       </button>
+        <button class="menu-btn">
+        <h2> sep</h2>
+       </button>
+         <button class="menu-btn">
+        <h2> oct</h2>
+       </button>
+       <button class="menu-btn">
+        <h2> Nov</h2>
+      <button class="menu-btn">
+        <h2> Dec</h2>
+       </button>
+       </button>
+
+  </nav>
+  
+   <nav class="menu">
+       <button class="menu-btn">
+    <input id="line_input" type="range" style="width: 100%;">
+  </button>
+   </nav>
+  
+  
+  <!-- ✨ Doughnut and Scatter-->
+  <nav class="menu">
+       <button class="menu-btn">
+   <div style="width: 90%; max-width: 1200px; height: 15vh; ">
+  <canvas id="doughnut">
+  </canvas>
+  </div>
+   </button> 
+   
+  <button class="menu-btn">
+     <div style="width: 90%; max-width: 1200px; height: 15vh; ">
+  <canvas id="scatter">
+  </canvas>
+  </div>
+
+  </button>
+  </nav>
+  
+  
+  
+  <!-- ✨Polar and pie-->
+<nav class="menu">
+  
+      <button class="menu-btn">
+<div style="width: 90%; max-width: 1200px; height: 17vh; ">
+  <canvas id="polar">
+  </canvas>
+  </div>
+        
+      </button>
+    <button class="menu-btn">
+  <div style="width: 90%; max-width: 1200px; height: 17vh; ">
+  <canvas id="pie">
+  </canvas>
+  </div>
+    </button>
+</nav>
+
+
+<!-- ✨ Double line-->
+<nav class="menu">
+     <button class="menu-btn">
+  <div id="d_holder" style="width: 100%; max-width: 1200px; height: 17vh; ">
+  <canvas id="dline">
+  </canvas>
+  </div>
+    </button>
+</nav>
+
+  <nav class="menu">
+       <button class="menu-btn">
+        <h2> Let's build something Powerful together 🧩 </h2>
+       </button>
+
+  </nav>
+  
+<nav class="menu">
+       <button class="menu-btn">
+
+  </button>
+   </nav>
+
+  
+<script>
+//🌟Line0️⃣
+
+function lineg() {
+  let inp = document.getElementById("line_input").value;
+  let sin = Math.sign(inp);
+  let cos = Math.cos(inp) * sin;
+  document.getElementById("line_holder").innerHTML = `<canvas id="line">`;
+  
+  
+new Chart(document.getElementById("line"), {
+  type: "line",
+  data: {
+    labels: ["Mon", "Tue", "Wed", "Thu","Fri","Sat","Sun"],
+    datasets: [{
+      data: [ inp / 3,inp/2,20 * sin,cos,6,sin,cos * sin * 24.4],
+      label: "Weekly Sale",
+      borderColor: "cyan",
+      tension: 0.5
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: {
+        labels: {
+          color: "white",
+          font: {
+            size: ctx => ctx.chart.width / 25,
+            weight: 'bold'
+          }
+        }
+      }
+    },
+    scales: {
+      x: {
+        ticks: {
+          color: "white",
+          font: {
+            size: ctx => ctx.chart.width / 30,
+            weight: '600'
+          }
+        }
+      },
+      y: {
+        ticks: {
+          color: "white",
+          font: {
+            size: ctx => ctx.chart.width / 30,
+            weight: '600'
+          }
+        }
+      }
+    }
+  }
+});
+}
+setInterval(lineg, 100);
+</script>
+
+
+<script>
+//🌟Bar1️⃣
+
+
+  let base = Math.random();
+  let sin = Math.sign(base);
+  let cos = Math.cos(sin * base) + 1;
+  document.getElementById("bar_holder").innerHTML = `  <canvas id="bar">`;
+  
+  new Chart(bar, {
+  type: 'bar',
+  data: {
+    labels: ['A','B','C','D','E','F','G'],
+    datasets: [{
+      label: 'Weakly data',
+      data: [5, 13, 2, 16,10,12,9],
+      backgroundColor: '#39ff01'
+    }]
+  }
+});
+
+</script>
+<script>
+//🌟 Doughnut 3️⃣
+new Chart(doughnut, {
+  type: 'doughnut',
+  data: {
+    labels: ['Used','Free','non'],
+    datasets: [{
+      data: [70,5,4],
+      backgroundColor: ['#00ffcc','#222','#ff0000']
+    }]
+  }
+});
+</script>
+
+<script>
+//🌟 Scattere 4️⃣
+new Chart(scatter, {
+  type: 'scatter',
+  data: {
+    datasets: [{
+      label: 'Next Predictions',
+      data: [
+        {x:1,y:3},{x:2,y:5},{x:3,y:4},{x: 1, y: 3},
+  {x: 2, y: 5},
+  {x: 3, y: 4},
+  {x: 4, y: 7},
+  {x: 5, y: 2},
+  {x: 6, y: 8},
+  {x: 7, y: 6},
+  {x: 8, y: 9},
+  {x: 9, y: 5},
+  {x: 10, y: 7},
+  {x: 11, y: 4},
+  {x: 12, y: 6},
+  {x: 13, y: 3},
+  {x: 14, y: 8},
+  {x: 15, y: 5},
+  {x: 16, y: 7},
+  {x: 17, y: 6},
+  {x: 18, y: 9},
+  {x: 19, y: 4},
+  {x: 20, y: 7}
+        
+      ],
+      backgroundColor: 'yellow'
+    }]
+  }
+});
+</script>
+<script>
+//🌟Pie5️⃣
+new Chart(pie, {
+  type: 'pie',
+  data: {
+    labels: ['Chrome','Firefox','Edge','tor'],
+    datasets: [{
+      data: [60,25,15,24],
+      backgroundColor: ['cyan','lime','orange','green']
+    }]
+  }
+});
+</script>
+
+<script>
+//🌟Polar6️⃣
+new Chart(polar, {
+  type: 'polarArea',
+  data: {
+    labels: ['lose','profit','cost'],
+    datasets: [{
+      data: [15,1,7],
+      backgroundColor: ['red','green','blue']
+    }]
+  }
+});
+</script>
+
+  <script>
+  //🌟 Double Line7️⃣
+  
+  
+  
+    const ctx = document.getElementById('dline');
+    
+    const labels = [0,1,2,3,4,5,6,7,8.5,9];
+    const y = [2,3,5,6,8,1,9, 2,3, 2];
+
+    const mid = Math.floor(labels.length / 2);
+    const c = "blue";
+     
+
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: 'Current',
+            data: y.map((v, i) => i < mid ? v : null),
+            borderColor: "red",
+            tension: 0.4,
+            spanGaps: true
+          },
+          {
+            label: 'Prediction',
+            data: y.map((v, i) => i >= mid - 1 ? v : null),
+            borderColor: '#39ff01',
+            tension: 0.4,
+            spanGaps: true
+          }
+        ]
+      },
+      options: {
+        plugins: {
+          legend: {
+            labels: { color: 'white' }
+          }
+        },
+        scales: {
+          x: { ticks: { color: 'white' } },
+          y: { ticks: { color: 'white' } }
+        }
+      }
+    });
+  
+  </script>
+
+
+
+
+
+
+
+
+<div class="containerr">
+  
+
+
+
+  
+  
+</div>
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// Scene & Camera
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 100);
+camera.position.z = 20;
+
+// Renderer
+const renderer = new THREE.WebGLRenderer({canvas:document.getElementById('bg'), antialias:true});
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(window.devicePixelRatio);
+
+// Create mesh plane
+const width = 50;
+const height = 50;
+const segments = 50;
+
+const geometry = new THREE.PlaneGeometry(width, height, segments, segments);
+const material = new THREE.MeshBasicMaterial({ color:0x00f2ff, wireframe:true, opacity:0.5, transparent:true });
+const plane = new THREE.Mesh(geometry, material);
+plane.rotation.x = -Math.PI/2;
+scene.add(plane);
+
+// Touch & Mouse control
+let pointerX = 0, pointerY = 0;
+
+function updatePointer(x, y){
+  pointerX = (x/window.innerWidth - 0.5)*2;
+  pointerY = (y/window.innerHeight - 0.5)*2;
+}
+
+document.addEventListener('mousemove', e=>updatePointer(e.clientX, e.clientY));
+document.addEventListener('touchmove', e=>{
+  if(e.touches.length>0){
+    updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+  }
+});
+
+// Animate
+function animate(){
+  requestAnimationFrame(animate);
+
+  const time = Date.now()*0.002;
+  const pos = geometry.attributes.position.array;
+
+  for(let i=0;i<pos.length;i+=3){
+    const x = pos[i];
+    const y = pos[i+1];
+    pos[i+2] = Math.sin((x+y)*0.3 + time)*1.5;
+  }
+
+  geometry.attributes.position.needsUpdate = true;
+
+  // Camera responds to pointer (mouse or touch)
+  camera.position.x += (pointerX*10 - camera.position.x)*0.05;
+  camera.position.y += (-pointerY*5 - camera.position.y)*0.05;
+  camera.lookAt(scene.position);
+
+  renderer.render(scene,camera);
+}
+animate();
+
+// Responsive
+window.addEventListener('resize', ()=>{
+  camera.aspect = window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+
+</body>
+</html>
